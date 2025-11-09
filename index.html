@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Medicina Endócrina Avançada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-btn { transition: all 0.2s ease-in-out; }
+        .option-btn:hover:not(:disabled) { transform: translateX(4px); }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Custom scrollbar for detailed explanations */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white py-4 shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-300" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M7 2a1 1 0 00-.707 1.707L7 4.414v3.758a1 1 0 01-.293.707l-4 4C.817 14.761 2.165 17.5 4.45 17.5h11.1c2.285 0 3.633-2.739 1.743-4.629l-4-4a1 1 0 01-.293-.707V4.414L13.707 3.707A1 1 0 0013 2H7zm2 6.172V4h2v4.172a3 3 0 00.879 2.12l1.027 1.028a4 4 0 00-2.171.102l-.47.156a4 4 0 01-2.53 0l-.47-.156a4 4 0 00-2.172-.102l1.027-1.028A3 3 0 009 8.172z" clip-rule="evenodd" />
+                </svg>
+                EndoQuiz Pro
+            </h1>
+            <div id="progress-container" class="hidden items-center gap-3 bg-blue-800 px-4 py-2 rounded-full text-sm font-medium">
+                <span id="progress-text">1/30</span>
+                <div class="w-24 h-2 bg-blue-950 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-blue-300 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-4xl">
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="flex flex-col items-center justify-center min-h-[60vh] fade-in text-center space-y-6">
+            <div class="bg-white p-10 rounded-2xl shadow-xl max-w-2xl w-full border border-slate-200">
+                <div class="mb-6 flex justify-center">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-blue-200 dark:text-blue-800 uppercase tracking-wider">Nível Superior</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Simulado Avançado de Endocrinologia</h2>
+                <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                    Teste seus conhecimentos com 30 questões de alta complexidade baseadas em fisiopatologia da tireoide, DM1 e cetoacidose diabética.
+                </p>
+                <ul class="text-left text-slate-600 mb-8 space-y-3 bg-slate-50 p-6 rounded-lg border border-slate-100">
+                    <li class="flex items-start">
+                        <svg class="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        <span>Questões com 4 alternativas complexas.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        <span>Gabarito comentado detalhado para <strong>todas</strong> as alternativas.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="h-6 w-6 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        <span>Foco em detalhes técnicos e fisiopatológicos.</span>
+                    </li>
+                </ul>
+                <button onclick="startQuiz()" class="w-full md:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-lg">
+                    Iniciar Simulado
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen (Hidden initially) -->
+        <div id="quiz-screen" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200">
+                <!-- Question Area -->
+                <div class="p-6 md:p-8 bg-slate-50 border-b border-slate-200">
+                    <span id="question-category" class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2 block">Categoria da Questão</span>
+                    <h3 id="question-text" class="text-xl md:text-2xl font-semibold text-slate-900 leading-snug">
+                        <!-- Question text goes here -->
+                    </h3>
+                </div>
+
+                <!-- Options Area -->
+                <div id="options-container" class="p-6 md:p-8 space-y-3">
+                    <!-- Options generated by JS -->
+                </div>
+
+                <!-- Feedback Area (Hidden initially) -->
+                <div id="feedback-area" class="hidden bg-slate-50 p-6 md:p-8 border-t-2 border-slate-100">
+                    <div id="feedback-status" class="text-lg font-bold mb-4 flex items-center">
+                        <!-- Correct/Incorrect status -->
+                    </div>
+                    
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-slate-700 mb-3 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                            Análise Detalhada das Alternativas
+                        </h4>
+                        <div id="feedback-explanations" class="space-y-3 text-sm md:text-base">
+                            <!-- Detailed explanations for A, B, C, D go here -->
+                        </div>
+                    </div>
+
+                    <button id="next-btn" onclick="nextQuestion()" class="mt-6 ml-auto block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Próxima Questão →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen (Hidden initially) -->
+        <div id="results-screen" class="hidden fade-in flex flex-col items-center justify-center min-h-[50vh] text-center">
+            <div class="bg-white p-10 rounded-3xl shadow-2xl max-w-lg w-full border border-slate-100">
+                <div id="score-icon" class="mb-6">
+                    <!-- Icon injected by JS based on score -->
+                </div>
+                <h2 class="text-3xl font-bold text-slate-900 mb-2">Simulado Finalizado!</h2>
+                <p class="text-slate-600 mb-6">Confira seu desempenho abaixo:</p>
+
+                <div class="text-6xl font-black text-blue-600 mb-2" id="final-score">0/30</div>
+                <div class="text-xl font-medium text-slate-500 mb-8" id="final-percentage">0% de acerto</div>
+
+                <div class="h-4 bg-slate-100 rounded-full overflow-hidden mb-8 border border-slate-200">
+                    <div id="final-progress-bar" class="h-full bg-blue-500 transition-all duration-1000 ease-out" style="width: 0%"></div>
+                </div>
+
+                <button onclick="restartQuiz()" class="w-full px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-lg transition transform hover:-translate-y-1">
+                    Tentar Novamente
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-sm">
+        <p>© 2025 EndoQuiz Pro. Baseado em diretrizes clínicas de endocrinologia.</p>
+    </footer>
+
+    <script>
+        // --- QUIZ DATA ---
+        const quizData = [
+            {
+                category: "Imunologia e Tolerância",
+                question: "A tolerância imunológica central é o mecanismo primário de prevenção da autoimunidade. Com base nos processos descritos para a maturação de linfócitos T no timo, assinale a alternativa correta sobre o papel do regulador autoimune (AIRE):",
+                options: {
+                    A: "O AIRE atua principalmente na medula óssea, promovendo a edição de receptores em linfócitos B imaturos que reconhecem fortemente autoantígenos.",
+                    B: "A função do AIRE é promover a expressão ectópica de antígenos de tecidos periféricos nas células epiteliais tímicas, permitindo a seleção negativa.",
+                    C: "O AIRE inibe a apoptose de clones de células T com afinidade intermediária, direcionando-os para se diferenciarem em células T reguladoras (Tregs).",
+                    D: "A ausência de AIRE reforça a seleção positiva, garantindo que apenas timócitos capazes de reconhecer moléculas de MHC próprias sobrevivam."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> O AIRE atua no timo (células T), não na medula óssea (células B).",
+                    B: "<strong>Correta.</strong> O texto afirma que o AIRE promove a expressão de antígenos de todo o corpo no timo, essencial para a seleção negativa.",
+                    C: "<strong>Incorreta.</strong> O AIRE está ligado à eliminação (apoptose) de clones fortemente reativos, não à inibição da apoptose de clones intermediários.",
+                    D: "<strong>Incorreta.</strong> O AIRE é fundamental para a seleção <em>negativa</em> (eliminar autorreativos), não para a positiva (reconhecer MHC). A sua ausência leva a falhas na seleção negativa."
+                }
+            },
+            {
+                category: "Imunologia e Tolerância",
+                question: "Quando a tolerância central falha, mecanismos periféricos atuam para conter clones autorreativos. Sobre a anergia clonal, um destes mecanismos, é correto afirmar que:",
+                options: {
+                    A: "Ocorre quando um linfócito T reconhece o autoantígeno (sinal 1) na ausência de sinais coestimulatórios (sinal 2), tornando-se funcionalmente inativo.",
+                    B: "Envolve a eliminação física do clone autorreativo através da via Fas/FasL após estimulação crônica por autoantígenos.",
+                    C: "Depende exclusivamente da secreção de citocinas imunossupressoras, como IL-10 e TGF-beta, por células Tregs adjacentes.",
+                    D: "É um processo reversível que ocorre principalmente nos órgãos linfoides primários antes da maturação completa do linfócito."
+                },
+                correct: "A",
+                explanations: {
+                    A: "<strong>Correta.</strong> Definição exata do texto: reconhecimento do antígeno (sinal 1) sem coestímulo (sinal 2) leva à inatividade funcional (anergia).",
+                    B: "<strong>Incorreta.</strong> Este mecanismo é a Deleção Clonal Periférica (AICD), não anergia.",
+                    C: "<strong>Incorreta.</strong> Este é o mecanismo de Supressão por Tregs, distinto da anergia clonal direta.",
+                    D: "<strong>Incorreta.</strong> Anergia é um mecanismo de tolerância <em>periférica</em>, ocorrendo fora dos órgãos linfoides primários."
+                }
+            },
+            {
+                category: "Imunologia e Tolerância",
+                question: "A falha combinada dos mecanismos de tolerância pode levar a doenças autoimunes específicas. Considerando a etiopatogenia da Diabetes Mellitus tipo 1 (DM1) e das tireoidites autoimunes, assinale a correlação correta apresentada:",
+                options: {
+                    A: "A DM1 resulta exclusivamente de falha na tolerância periférica, enquanto a Tireoidite de Hashimoto advém de falha central.",
+                    B: "A Tireoidite de Graves é um exemplo clássico de perda de tolerância central, sem envolvimento significativo de mecanismos periféricos.",
+                    C: "A DM1 é considerada mais grave por envolver perda de tolerância tanto central quanto periférica.",
+                    D: "Tanto na DM1 quanto na Tireoidite de Hashimoto, o mecanismo primário é a anergia clonal falha, sem envolvimento de apoptose."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> O texto classifica DM1 como perda de tolerância central + periférica.",
+                    B: "<strong>Incorreta.</strong> Graves é citada como exemplo de perda de tolerância periférica.",
+                    C: "<strong>Correta.</strong> O texto explicita: 'Diabete melito tipo I (perda tolerância central + periférica -> mais grave)'.",
+                    D: "<strong>Incorreta.</strong> Ambas envolvem mecanismos destrutivos (apoptose/lise), não apenas falha de anergia."
+                }
+            },
+             {
+                category: "Imunologia e Tolerância",
+                question: "As células T reguladoras (Tregs) desempenham um papel supressor crucial na periferia. Qual dos seguintes mecanismos é empregado pelas Tregs para inibir a ativação de células T autorreativas?",
+                options: {
+                    A: "Edição do receptor de células B (BCR) para diminuir a sua afinidade por autoantígenos.",
+                    B: "Indução direta de necrose em células apresentadoras de antígenos.",
+                    C: "Mecanismos de contato direto via CTLA4 e secreção de citocinas como TGF-beta.",
+                    D: "Aumento da expressão de moléculas coestimulatórias nas células dendríticas para promover anergia."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Edição de receptor ocorre em células B na medula óssea, não é função de Tregs periféricas.",
+                    B: "<strong>Incorreta.</strong> Tregs não induzem necrose; elas suprimem ativação via citocinas ou contato.",
+                    C: "<strong>Correta.</strong> O texto cita: 'secreção de citocinas imunossupressoras (como IL-10 e TGF-beta) ou por mecanismos de contato direto (CTLA4)'.",
+                    D: "<strong>Incorreta.</strong> Tregs <em>inibem</em> a coestimulação (ex: via CTLA4 competindo com CD28), não a aumentam."
+                }
+            },
+            {
+                category: "Imunologia e Tolerância",
+                question: "A medula óssea também possui mecanismos de tolerância para linfócitos B. O que ocorre a uma célula B imatura que reconhece fortemente um autoantígeno neste local?",
+                options: {
+                    A: "Ela é imediatamente direcionada para a periferia para sofrer anergia.",
+                    B: "Pode sofrer apoptose ou passar por edição de receptor para modificar o seu BCR e deixar de ser autorreativa.",
+                    C: "Diferencia-se numa célula plasmática de vida longa que secreta anticorpos de baixa afinidade.",
+                    D: "Torna-se uma célula B reguladora, capaz de secretar IL-10."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> O reconhecimento forte na medula leva à eliminação ou edição, não à liberação para a periferia.",
+                    B: "<strong>Correta.</strong> Conforme o texto: 'eliminadas por apoptose ou, alternativamente, podem passar pela edição de receptor'.",
+                    C: "<strong>Incorreta.</strong> Células autorreativas fortes não devem se tornar plasmócitos funcionais.",
+                    D: "<strong>Incorreta.</strong> Este não é o mecanismo primário descrito para células B imaturas autorreativas na medula."
+                }
+            },
+            {
+                category: "Fisiologia da Tireoide",
+                question: "Os hormônios tireoidianos T3 e T4 apresentam diferenças farmacocinéticas e farmacodinâmicas importantes. Assinale a alternativa correta sobre estas diferenças:",
+                options: {
+                    A: "A T4 é liberada diariamente em maiores quantidades e tem uma afinidade muito superior pelos receptores nucleares do que a T3.",
+                    B: "A T3 é liberada a cada 6 dias pela glândula, enquanto a T4 é liberada diariamente, sendo a T3 a forma inativa.",
+                    C: "Embora a T4 seja liberada em ciclos mais longos (a cada 6 dias), a T3 (liberada em 1 dia) é a que possui maior afinidade pelos receptores intracelulares.",
+                    D: "Cerca de 50% da T4 e T3 circulam na forma livre, não ligada a proteínas, o que permite a sua rápida ação genômica."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> T4 tem <em>menor</em> afinidade pelos receptores nucleares que o T3.",
+                    B: "<strong>Incorreta.</strong> Inverteu os tempos de liberação (T4=6 dias, T3=1 dia) e T3 é a forma ativa.",
+                    C: "<strong>Correta.</strong> Texto: 'T4 -> liberada a cada 6 dias', 'T3 -> liberada em 1 dia', 'Receptores intracelulares maior afinidade a T3'.",
+                    D: "<strong>Incorreta.</strong> O texto afirma que '99% ligação periférica globulina e albumina', ou seja, apenas ~1% é livre."
+                }
+            },
+            {
+                category: "Fisiologia da Tireoide",
+                question: "A ação dos hormônios tireoidianos sobre o metabolismo é ampla. Qual das seguintes alterações fisiológicas NÃO é um efeito esperado do aumento da ação destes hormônios?",
+                options: {
+                    A: "Aumento do número e atividade das mitocôndrias, elevando a taxa metabólica basal.",
+                    B: "Redução das concentrações plasmáticas de colesterol total, fosfolipídios e triglicerídeos.",
+                    C: "Efeito inotrópico e cronotrópico negativo sobre o músculo cardíaco.",
+                    D: "Aumento do transporte ativo de íons através das membranas celulares."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta (é um efeito esperado).</strong> O texto cita 'Aumento nº e atividades da mitocôndrias' e 'Aumento da taxa metabólica basal'.",
+                    B: "<strong>Incorreta (é um efeito esperado).</strong> O texto cita 'Reduz concentrações CT, fosfolipídios e triglicerídeos'.",
+                    C: "<strong>Correta (NÃO é esperado).</strong> O efeito é inotrópico e cronotrópico <strong>positivo</strong> (taquicardia, aumento de força), não negativo.",
+                    D: "<strong>Incorreta (é um efeito esperado).</strong> O texto cita 'Aumento transporte ativo de íons'."
+                }
+            },
+            {
+                category: "Fisiologia da Tireoide",
+                question: "A regulação da função tireoidiana ocorre por um mecanismo clássico de feedback negativo. Em condições fisiológicas normais:",
+                options: {
+                    A: "O TSH hipofisário estimula diretamente o hipotálamo a produzir TRH quando os níveis de T3/T4 estão baixos.",
+                    B: "Níveis elevados de T3 e T4 inibem a produção de TSH pela adeno-hipófise.",
+                    C: "O TRH é produzido pela neuro-hipófise e estimula a tireoide a liberar T4.",
+                    D: "A tireoide é autônoma, não dependendo do TSH para a síntese basal de hormônios, apenas para a sua liberação."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> O TSH não estimula o TRH; o TRH estimula o TSH.",
+                    B: "<strong>Correta.</strong> Feedback negativo clássico: hormônios periféricos altos inibem o estimulador central (TSH).",
+                    C: "<strong>Incorreta.</strong> TRH é hipotalâmico e estimula a adeno-hipófise, não a tireoide diretamente.",
+                    D: "<strong>Incorreta.</strong> A tireoide é regulada pelo TSH para síntese e liberação."
+                }
+            },
+             {
+                category: "Fisiologia da Tireoide",
+                question: "As manifestações clínicas do hipertireoidismo refletem a exacerbação das ações fisiológicas dos hormônios tireoidianos. Um conjunto de sinais e sintomas classicamente associado a este estado inclui:",
+                options: {
+                    A: "Bradicardia, ganho de peso paradoxal e constipação.",
+                    B: "Intolerância ao frio, xerodermia (pele seca) e letargia.",
+                    C: "Taquicardia, aumento do débito cardíaco, perda de massa muscular e osteoporose.",
+                    D: "Hipotermia, redução do fluxo sanguíneo periférico e sonolência excessiva."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Sintomas de hipotireoidismo.",
+                    B: "<strong>Incorreta.</strong> Sintomas de hipotireoidismo.",
+                    C: "<strong>Correta.</strong> Todos listados no texto como sintomas de hipertireoidismo: 'Taquicardia', 'Perda de peso e massa muscular', 'Osteoporose'.",
+                    D: "<strong>Incorreta.</strong> Hipertireoidismo causa aumento de temperatura e insônia, não hipotermia e sonolência."
+                }
+            },
+            {
+                category: "Fisiologia da Tireoide",
+                question: "Sobre o transporte e metabolismo periférico dos hormônios tireoidianos, é correto afirmar que:",
+                options: {
+                    A: "A maior parte da T3 circulante é produzida diretamente pela tireoide, com pouca conversão periférica a partir da T4.",
+                    B: "Aproximadamente 99% dos hormônios tireoidianos circulam ligados a proteínas como globulina e albumina.",
+                    C: "A T4 tem uma ação puramente não-genômica, enquanto a T3 atua exclusivamente via transcrição genética.",
+                    D: "O catabolismo muscular é reduzido na presença de excesso de hormônios tireoidianos, preservando a força muscular."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> O texto menciona 'T4 é convertida em T3', indicando importância da conversão periférica.",
+                    B: "<strong>Correta.</strong> Texto: '99% ligação periférica globulina e albumina'.",
+                    C: "<strong>Incorreta.</strong> Ambos atuam na transcrição genética, T3 com mais afinidade. T4 não é puramente não-genômica.",
+                    D: "<strong>Incorreta.</strong> O excesso causa 'redução da força muscular (catabolismo)'."
+                }
+            },
+            {
+                category: "Doença de Graves",
+                question: "A etiopatogenia da Doença de Graves envolve uma quebra específica da tolerância periférica. O principal autoanticorpo envolvido e o seu mecanismo de ação são:",
+                options: {
+                    A: "Anti-TPO (anti-tireoperoxidase), que causa destruição direta dos folículos tireoidianos por citotoxicidade.",
+                    B: "TRAb (anticorpo anti-receptor de TSH), que se liga ao receptor de TSH e o estimula continuamente, mimetizando a ação do TSH.",
+                    C: "Anti-tireoglobulina, que impede a iodização da tireoglobulina, levando a um bócio compensatório.",
+                    D: "Imunoglobulina inibidora da tireoide, que bloqueia o receptor de TSH, causando atrofia glandular paradoxal."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Anti-TPO é mais comum em Hashimoto e não é o mecanismo primário de estímulo em Graves.",
+                    B: "<strong>Correta.</strong> Texto: 'TRAb... o anticorpo na verdade se liga e estimula a produção dos hormônios... mantendo ativação da glândula'.",
+                    C: "<strong>Incorreta.</strong> Não é o mecanismo patogênico principal descrito para o hipertireoidismo de Graves.",
+                    D: "<strong>Incorreta.</strong> O TRAb em Graves é estimulador (TSI), não inibidor."
+                }
+            },
+            {
+                category: "Doença de Graves",
+                question: "A oftalmopatia de Graves é uma manifestação extratireoidiana complexa. Qual é o mecanismo fisiopatológico subjacente descrito para esta condição?",
+                options: {
+                    A: "Deposição de imunocomplexos na retina, causando vasculite e edema macular.",
+                    B: "Paralisia flácida da musculatura extraocular devido ao bloqueio da junção neuromuscular por autoanticorpos.",
+                    C: "Processo inflamatório no tecido adiposo retro-orbital com deposição de glicosaminoglicanos e edema.",
+                    D: "Hipertrofia compensatória da glândula lacrimal que empurra o globo ocular para a frente."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Não é descrito vasculite retiniana como mecanismo principal.",
+                    B: "<strong>Incorreta.</strong> Ocorre retração/inflamação muscular, não paralisia flácida por bloqueio neuromuscular (como em miastenia).",
+                    C: "<strong>Correta.</strong> Texto: 'processo inflamatório tecido adiposo... Deposição de glicosaminoglicanos... Edema periorbital'.",
+                    D: "<strong>Incorreta.</strong> A glândula lacrimal pode ser afetada, mas a exoftalmia é primariamente pelo aumento do conteúdo retro-orbital (gordura/músculos)."
+                }
+            },
+            {
+                category: "Doença de Graves",
+                question: "Em relação ao tratamento farmacológico do hipertireoidismo na Doença de Graves, as tionamidas (Metimazol e Propiltiouracil) são a base da terapia. Uma diferença importante entre estas duas drogas é:",
+                options: {
+                    A: "O Metimazol é preferido na gestação devido à sua menor toxicidade hepática em comparação com o Propiltiouracil.",
+                    B: "O Propiltiouracil, além de reduzir a síntese hormonal, também inibe a conversão periférica de T4 em T3.",
+                    C: "O tempo de tratamento recomendado é curto, geralmente menos de 6 meses, devido ao risco de agranulocitose.",
+                    D: "Ambas as drogas atuam destruindo fisicamente a glândula tireoidiana de forma lenta e progressiva."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> O texto diz que o Propiltiouracil é 'Utilizado Gestação'.",
+                    B: "<strong>Correta.</strong> Texto: 'Propiltiouracil: também inibe a conversão periférica'.",
+                    C: "<strong>Incorreta.</strong> O texto recomenda 'Tratamento 12 a 18 meses'.",
+                    D: "<strong>Incorreta.</strong> Elas 'Reduzem a síntese hormonal', não destroem a glândula fisicamente (como o iodo radioativo faz)."
+                }
+            },
+            {
+                category: "Doença de Graves",
+                question: "Além das drogas antitireoidianas, a terapia sintomática é frequentemente necessária. Qual é o papel dos beta-bloqueadores, como o propranolol, neste contexto?",
+                options: {
+                    A: "Eles reduzem as manifestações simpatomiméticas (como tremores e taquicardia) e, em doses altas, bloqueiam a conversão periférica de T4 em T3.",
+                    B: "Atuam diretamente na glândula tireoidiana inibindo a liberação de hormônios pré-formados.",
+                    C: "São usados principalmente para tratar a oftalmopatia, reduzindo a pressão intraocular.",
+                    D: "Substituem a necessidade de tionamidas em casos leves de doença de Graves."
+                },
+                correct: "A",
+                explanations: {
+                    A: "<strong>Correta.</strong> Texto: 'reduz manifestações simpatomiméticas e bloqueia conversão T4->T3 periférica'.",
+                    B: "<strong>Incorreta.</strong> Ação periférica e sintomática, não na liberação glandular.",
+                    C: "<strong>Incorreta.</strong> Não são tratamento primário para oftalmopatia.",
+                    D: "<strong>Incorreta.</strong> São terapia sintomática (adjuvante), não substituem o tratamento de base para a síntese hormonal."
+                }
+            },
+            {
+                category: "Doença de Graves",
+                question: "A dermopatia de Graves, embora menos comum que a oftalmopatia, é um achado característico. Sobre o mixedema pré-tibial, é correto afirmar:",
+                options: {
+                    A: "É causado por edema generalizado devido à insuficiência cardíaca de alto débito associada à tireotoxicose.",
+                    B: "Resulta de um infiltrado de linfócitos T que liberam citocinas, estimulando a produção de glicosaminoglicanos e edema localizado.",
+                    C: "Ocorre em mais de 50% dos pacientes com Graves e é sempre acompanhado de acropaquia.",
+                    D: "É uma lesão puramente vascular, sem componente inflamatório ou imunológico significativo."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> É um edema localizado (pré-tibial), não generalizado por IC.",
+                    B: "<strong>Correta.</strong> Texto: 'infiltrado linfócitos T, liberação citocinas, produção de glicosaminoglicanos e edema'.",
+                    C: "<strong>Incorreta.</strong> O texto cita 'Mixedema pré-tibial (1-3%)' ou 'Dermopatia (5%)', frequência baixa.",
+                    D: "<strong>Incorreta.</strong> Tem claro componente imunológico/inflamatório descrito."
+                }
+            },
+            {
+                category: "Tireoidite de Hashimoto",
+                question: "A Tireoidite de Hashimoto é a principal causa de hipotireoidismo em áreas suficientes de iodo. Sobre o perfil de autoanticorpos nesta condição, o texto indica que:",
+                options: {
+                    A: "O anticorpo anti-tireoglobulina (anti-TG) está presente em 90% dos casos e é o marcador mais sensível.",
+                    B: "O TRAb é positivo na maioria dos casos, mas atua como bloqueador do receptor de TSH nesta doença.",
+                    C: "O anticorpo anti-tireoperoxidase (anti-TPO) está presente em cerca de 90% dos pacientes.",
+                    D: "A ausência de autoanticorpos exclui o diagnóstico, mesmo com TSH elevado e sintomas clássicos."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Anti-TG está presente em 20-50%, segundo o texto.",
+                    B: "<strong>Incorreta.</strong> TRAb é típico de Graves (95%); não é citado como marcador principal de Hashimoto no texto.",
+                    C: "<strong>Correta.</strong> Texto: 'antiTPO tireoperoxidase (90%)'.",
+                    D: "<strong>Incorreta.</strong> Embora comuns, o texto não afirma explicitamente que a ausência exclui 100% o diagnóstico (existem casos soronegativos na prática, embora o texto foque nos positivos)."
+                }
+            },
+            {
+                category: "Tireoidite de Hashimoto",
+                question: "A história natural da Tireoidite de Hashimoto pode ser complexa. O fenômeno de 'Hashitoxicose' refere-se a:",
+                options: {
+                    A: "Uma crise hipotireoidiana aguda desencadeada por infecção.",
+                    B: "Uma fase inicial de leve hipertireoidismo devido à destruição folicular e liberação de hormônios pré-formados, antes da progressão para hipotireoidismo.",
+                    C: "A transformação maligna da tireoidite crônica em linfoma da tireoide.",
+                    D: "A resistência periférica aos hormônios tireoidianos que se desenvolve em fases tardias da doença."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Isso seria coma mixedematoso, não Hashitoxicose.",
+                    B: "<strong>Correta.</strong> Texto: 'Início com leve hipertireoidismo e, então, hipotireoidismo'.",
+                    C: "<strong>Incorreta.</strong> Não é a definição de Hashitoxicose.",
+                    D: "<strong>Incorreta.</strong> Hashitoxicose é excesso de hormônio, não resistência."
+                }
+            },
+            {
+                category: "Tireoidite de Hashimoto",
+                question: "Existem fortes associações genéticas e comorbidades na Tireoidite de Hashimoto. Quais dos seguintes fatores estão associados a um maior risco de desenvolvimento da doença?",
+                options: {
+                    A: "Haplótipos HLA-DR3 e DR5, e anomalias cromossômicas como Síndrome de Down e Turner.",
+                    B: "Sexo masculino e exposição a baixas altitudes.",
+                    C: "HLA-B27 positivo e histórico de febre reumática.",
+                    D: "Dieta rica em proteínas e histórico de tabagismo, que atua como fator protetor paradoxal."
+                },
+                correct: "A",
+                explanations: {
+                    A: "<strong>Correta.</strong> Texto: 'Relação com HLADR3 e DR5... síndrome de Down, síndrome de Turner'.",
+                    B: "<strong>Incorreta.</strong> Mais comum em 'Mulheres acima de 40 anos'.",
+                    C: "<strong>Incorreta.</strong> Associações não citadas no texto para Hashimoto.",
+                    D: "<strong>Incorreta.</strong> Tabagismo é citado como risco para Graves, não protetor aqui."
+                }
+            },
+            {
+                category: "Tireoidite de Hashimoto",
+                question: "O mixedema é uma complicação grave do hipotireoidismo não tratado. A fisiopatologia do edema característico desta condição envolve:",
+                options: {
+                    A: "Retenção hidrossalina pura devido à insuficiência renal secundária.",
+                    B: "Aumento da permeabilidade capilar causado diretamente pela falta de T3.",
+                    C: "Acúmulo de ácido hialurônico e condroitina no interstício, atraindo água e formando um edema que usualmente não deixa cacifo.",
+                    D: "Obstrução linfática crônica devido à compressão pelo bócio."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> O mecanismo principal é a deposição de glicosaminoglicanos, não apenas retenção renal.",
+                    B: "<strong>Incorreta.</strong> O fator primário é a alteração da matriz intersticial.",
+                    C: "<strong>Correta.</strong> Texto: 'Excesso de Ácido Hialurônico e condroitina... Aumento líquido intersticial (gel)... Usualmente cacifo negativo'.",
+                    D: "<strong>Incorreta.</strong> Não é obstrução mecânica linfática."
+                }
+            },
+            {
+                category: "Tireoidite de Hashimoto",
+                question: "O tratamento do hipotireoidismo clínico na Tireoidite de Hashimoto é feito com levotiroxina. De acordo com o texto, qual é um critério mencionado para início do tratamento em casos de disfunção severa?",
+                options: {
+                    A: "Iniciar tratamento apenas quando o T4 livre estiver indetectável, independentemente do TSH.",
+                    B: "TSH maior que 10 mUI/L indica necessidade de início de tratamento.",
+                    C: "A presença de anticorpos anti-TPO positivos, mesmo com TSH e T4 normais, exige tratamento imediato.",
+                    D: "O tratamento deve ser interrompido após 12 a 18 meses se os níveis hormonais normalizarem."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> TSH > 10 já indica tratamento, não precisa esperar T4 indetectável.",
+                    B: "<strong>Correta.</strong> Texto: 'com TSH maior que 10, se inicia tratamento'.",
+                    C: "<strong>Incorreta.</strong> Anticorpos sozinhos sem disfunção hormonal (TSH normal) não são critério citado para início de levotiroxina no texto.",
+                    D: "<strong>Incorreta.</strong> O texto diz '80% necessitam usam crônico', diferentemente de Graves que pode ter tratamento temporário."
+                }
+            },
+            {
+                category: "Diabetes Mellitus Tipo 1",
+                question: "A DM1 é classificada em estágios de progressão antes do início dos sintomas clássicos. O Estágio 2 é caracterizado por:",
+                options: {
+                    A: "Normoglicemia e ausência de autoanticorpos, sendo detectável apenas por testes genéticos.",
+                    B: "Autoimunidade (anticorpos positivos) e disglicemia (níveis glicêmicos alterados), mas ainda sem sintomas clássicos.",
+                    C: "Hiperglicemia evidente, sintomas clássicos (poliúria, polidipsia) e cetoacidose.",
+                    D: "Presença de autoanticorpos com glicemia de jejum e HbA1c estritamente normais."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Estágio 1 já tem anticorpos positivos.",
+                    B: "<strong>Correta.</strong> Conforme Quadro 2: Estágio 2 tem 'Anticorpos positivos', 'Disglicemia' (pré-diabetes) e Sintomas 'Ausentes'.",
+                    C: "<strong>Incorreta.</strong> Este é o Estágio 3.",
+                    D: "<strong>Incorreta.</strong> Este é o Estágio 1 (normoglicemia com anticorpos)."
+                }
+            },
+            {
+                category: "Diabetes Mellitus Tipo 1",
+                question: "A suscetibilidade genética desempenha um papel fundamental na DM1. Aproximadamente 90% dos pacientes com DM1 apresentam alterações em quais haplótipos do sistema HLA?",
+                options: {
+                    A: "HLA-B27 e HLA-DR2.",
+                    B: "HLA-DR3-DQ2 e/ou HLA-DR4-DQ8.",
+                    C: "HLA-A1 e HLA-Cw7.",
+                    D: "HLA-DPB1 e HLA-DRA."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Não citados como principais para DM1 no texto.",
+                    B: "<strong>Correta.</strong> Texto: '90% dos DM I: DR4-DQ8 / DR3-DQ2'.",
+                    C: "<strong>Incorreta.</strong> Não citados.",
+                    D: "<strong>Incorreta.</strong> Não citados como os principais."
+                }
+            },
+            {
+                category: "Diabetes Mellitus Tipo 1",
+                question: "A destruição das células beta pancreáticas na DM1 é mediada por mecanismos imunológicos. O texto descreve que esta destruição envolve:",
+                options: {
+                    A: "Ação exclusiva de anticorpos anti-insulina que fixam complemento na superfície das células beta.",
+                    B: "Lise direta mediada por linfócitos T CD8+ e ativação de linfócitos B por células T CD4+.",
+                    C: "Infiltração maciça de neutrófilos que liberam enzimas proteolíticas no pâncreas.",
+                    D: "Apoptose induzida exclusivamente por citocinas, sem contato célula-a-célula."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Envolve forte componente celular (T CD8/CD4), não só anticorpos.",
+                    B: "<strong>Correta.</strong> Texto: 'Ativação de Linfócitos T CD8 com lise das células beta... CD8 (lise direta)... CD4 -> CD20 (Linfocitos B)'.",
+                    C: "<strong>Incorreta.</strong> O infiltrado é predominantemente linfocitário (insulite), não neutrofílico.",
+                    D: "<strong>Incorreta.</strong> O texto cita 'lise direta' por CD8."
+                }
+            },
+            {
+                category: "Diabetes Mellitus Tipo 1",
+                question: "O quadro clínico clássico da DM1 inclui poliúria, polidipsia e polifagia. A fisiopatologia da poliúria neste contexto deve-se primariamente a:",
+                options: {
+                    A: "Diurese osmótica causada pela glicosúria quando a glicemia excede o limiar renal.",
+                    B: "Inibição direta do hormônio antidiurético (ADH) pela hiperglicemia.",
+                    C: "Aumento da filtração glomerular devido à vasodilatação renal induzida pela insulina.",
+                    D: "Consumo excessivo de água (polidipsia primária) que leva a uma diurese aquosa secundária."
+                },
+                correct: "A",
+                explanations: {
+                    A: "<strong>Correta.</strong> Diagrama mostra: 'Glicose plasmática -> Diurese osmótica'. A glicose puxa água para a urina.",
+                    B: "<strong>Incorreta.</strong> Não é o mecanismo primário da poliúria na DM.",
+                    C: "<strong>Incorreta.</strong> Na DM1 há falta de insulina, não excesso causando vasodilatação.",
+                    D: "<strong>Incorreta.</strong> A polidipsia é secundária à poliúria (desidratação), não o contrário."
+                }
+            },
+            {
+                category: "Diabetes Mellitus Tipo 1",
+                question: "Além da DM1 clássica e da DM2, o texto menciona outras formas de diabetes. A forma descrita como 'latente autoimune do adulto' é conhecida pela sigla:",
+                options: {
+                    A: "MODY.",
+                    B: "DM Gestacional.",
+                    C: "LADA.",
+                    D: "Diabetes insipidus nefrogênica."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> MODY é outro tipo (monogênico), citado separadamente.",
+                    B: "<strong>Incorreta.</strong> Ocorre na gravidez.",
+                    C: "<strong>Correta.</strong> Texto: 'DM LADA (latente autoimune do adulto)'.",
+                    D: "<strong>Incorreta.</strong> Não é diabetes mellitus, é outro distúrbio."
+                }
+            },
+            {
+                category: "Cetoacidose Diabética",
+                question: "Na fisiopatologia da CAD, a ausência de insulina desencadeia uma cascata catabólica. Qual é a ação descrita no texto como a 'mais importante' da insulinoterapia para reverter a crise metabólica na CAD?",
+                options: {
+                    A: "Estimular a glicogênese muscular para reduzir rapidamente a glicemia.",
+                    B: "Inibir a lipólise, cessando a liberação de ácidos graxos e, consequentemente, a cetogênese.",
+                    C: "Restaurar a pressão arterial através do aumento da reabsorção de sódio.",
+                    D: "Bloquear a ação do hormônio de crescimento (GH) e do cortisol nos tecidos periféricos."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Embora ocorra captação de glicose, o texto destaca a inibição da lipólise como a mais importante na CAD.",
+                    B: "<strong>Correta.</strong> Texto detalhado: '1) Inibe a lipólise... (esta é a sua ação mais importante na CAD)'.",
+                    C: "<strong>Incorreta.</strong> A restauração da PA é função primária da hidratação, não da insulina direta.",
+                    D: "<strong>Incorreta.</strong> A insulina contrabalança esses hormônios, mas a ação direta mais importante citada é na lipólise."
+                }
+            },
+            {
+                category: "Cetoacidose Diabética",
+                question: "O manejo do potássio (K+) é crítico no tratamento da CAD. Qual é a 'regra de ouro' mencionada no texto a respeito da reposição de potássio e início da insulina?",
+                options: {
+                    A: "A insulina deve ser iniciada imediatamente, independentemente do nível de K+, para corrigir a acidose o mais rápido possível.",
+                    B: "Se o K+ estiver normal ou alto, não se deve repor potássio em nenhum momento durante o tratamento.",
+                    C: "A insulina NUNCA deve ser iniciada se o K+ estiver baixo (< 3,3 mEq/L); deve-se primeiro repor o potássio.",
+                    D: "A reposição de potássio só é necessária se o paciente apresentar alterações eletrocardiográficas visíveis."
+                },
+                correct: "C",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Iniciar insulina com K+ baixo pode ser fatal.",
+                    B: "<strong>Incorreta.</strong> Mesmo normal/alto inicialmente, o K+ vai cair com a insulina, necessitando reposição posterior.",
+                    C: "<strong>Correta.</strong> Texto: 'Regra de ouro: A insulina NUNCA deve ser iniciada se o K+ estiver baixo (< 3,3 mEq/L)'.",
+                    D: "<strong>Incorreta.</strong> Deve-se prevenir a hipocalemia antes que ela cause arritmias."
+                }
+            },
+            {
+                category: "Cetoacidose Diabética",
+                question: "A desidratação na CAD pode ser severa. Qual é a conduta inicial recomendada para a hidratação destes pacientes na primeira hora?",
+                options: {
+                    A: "Infusão de soro glicosado 5% para prevenir hipoglicemia precoce.",
+                    B: "Reposição volêmica vigorosa com solução salina isotônica (0,9%), geralmente 1 a 2 litros.",
+                    C: "Administração de coloides (albumina) para restaurar rapidamente a pressão oncótica.",
+                    D: "Hidratação oral se o paciente estiver consciente, para evitar sobrecarga hídrica intravenosa."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Soro glicosado só é usado quando a glicemia cai para ~250mg/dL.",
+                    B: "<strong>Correta.</strong> Texto: 'reposição volêmica vigorosa com solução salina isotônica... geralmente 1 a 2 litros na primeira hora'.",
+                    C: "<strong>Incorreta.</strong> Salina isotônica é a escolha inicial descrita.",
+                    D: "<strong>Incorreta.</strong> A desidratação grave exige reposição IV."
+                }
+            },
+            {
+                category: "Cetoacidose Diabética",
+                question: "O diagnóstico de CAD baseia-se em critérios específicos. Para ser classificada como CAD, além da presença de cetonemia/cetonúria, o paciente deve apresentar:",
+                options: {
+                    A: "pH venoso < 7,3 ou Bicarbonato sérico < 15 mmol/L, e geralmente hiperglicemia > 200 mg/dL.",
+                    B: "pH venoso < 7,0 obrigatoriamente, indicando acidose grave.",
+                    C: "Hiperglicemia > 500 mg/dL e osmolaridade plasmática > 320 mOsm/kg.",
+                    D: "Bicarbonato sérico > 18 mmol/L com anion-gap normal."
+                },
+                correct: "A",
+                explanations: {
+                    A: "<strong>Correta.</strong> Texto: 'Hiperglicemia > 200 mg/dL... pH de sangue venoso < 7,3 ou Bicarbonato sérico < 15 mmol/L'.",
+                    B: "<strong>Incorreta.</strong> pH < 7,0 define CAD grave, mas CAD leve/moderada existe com pH mais alto (até 7,3).",
+                    C: "<strong>Incorreta.</strong> Critérios de Estado Hiperosmolar, não necessariamente CAD.",
+                    D: "<strong>Incorreta.</strong> Isso indica resolução da acidose ou ausência dela."
+                }
+            },
+            {
+                category: "Cetoacidose Diabética",
+                question: "Durante o tratamento da CAD com insulina intravenosa, a glicemia pode normalizar antes da resolução da acidose. De acordo com o texto, qual é a conduta correta quando a glicemia atinge níveis próximos de 200-250 mg/dL?",
+                options: {
+                    A: "Suspender a infusão de insulina imediatamente para evitar hipoglicemia e iniciar insulina subcutânea.",
+                    B: "Manter a infusão de insulina e adicionar soro glicosado (ex: 5%) à hidratação para permitir a continuação do tratamento até a resolução da acidose.",
+                    C: "Reduzir a velocidade de hidratação pela metade e manter a insulina na mesma dose sem adição de glicose.",
+                    D: "Administrar um bolus de glucagon para contrabalançar o excesso de insulina."
+                },
+                correct: "B",
+                explanations: {
+                    A: "<strong>Incorreta.</strong> Suspender a insulina precocemente pode reativar a cetogênese se a acidose não estiver resolvida.",
+                    B: "<strong>Correta.</strong> Texto: 'o tratamento com insulina não é interrompido... mas adiciona-se soro glicosado... permite que a infusão de insulina continue até que a acidose seja corrigida'.",
+                    C: "<strong>Incorreta.</strong> Sem glicose, o paciente terá hipoglicemia se a insulina continuar.",
+                    D: "<strong>Incorreta.</strong> Glucagon pioraria o quadro metabólico."
+                }
+            }
+        ];
+
+        // --- APP STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null); // Track answers if needed later
+
+        // --- DOM ELEMENTS ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionCategory = document.getElementById('question-category');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackStatus = document.getElementById('feedback-status');
+        const feedbackExplanations = document.getElementById('feedback-explanations');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const progressContainer = document.getElementById('progress-container');
+
+        // --- FUNCTIONS ---
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            progressContainer.classList.remove('hidden');
+            progressContainer.classList.add('flex');
+            loadQuestion(currentQuestionIndex);
+        }
+
+        function loadQuestion(index) {
+            const q = quizData[index];
+            
+            // Reset UI
+            feedbackArea.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            nextBtn.disabled = true;
+            nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // Set content
+            questionCategory.textContent = `${q.category} • Questão ${index + 1} de ${quizData.length}`;
+            questionText.textContent = q.question;
+
+            // Update progress
+            const progressPercent = ((index) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            progressText.textContent = `${index + 1}/${quizData.length}`;
+
+            // Create options
+            for (const [key, value] of Object.entries(q.options)) {
+                const button = document.createElement('button');
+                button.className = `option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-300 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 flex items-start`;
+                button.innerHTML = `
+                    <span class="font-bold mr-3 text-slate-500 bg-slate-100 px-3 py-1 rounded-md flex-shrink-0">${key}</span>
+                    <span class="leading-relaxed">${value}</span>
+                `;
+                button.onclick = () => selectOption(index, key, button);
+                optionsContainer.appendChild(button);
+            }
+        }
+
+        function selectOption(questionIndex, selectedKey, selectedButton) {
+            const q = quizData[questionIndex];
+            const isCorrect = selectedKey === q.correct;
+
+            // Disable all buttons to prevent changing answer
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-blue-300', 'hover:bg-blue-50', 'hover:translate-x-1');
+                btn.classList.add('cursor-default');
+            });
+
+            // Save answer (optional for now, but good practice)
+            userAnswers[questionIndex] = selectedKey;
+
+            // Style buttons based on correctness
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.remove('border-slate-200');
+                selectedButton.classList.add('bg-green-100', 'border-green-500', 'text-green-900');
+                selectedButton.querySelector('span:first-child').classList.add('bg-green-200', 'text-green-800');
+            } else {
+                selectedButton.classList.remove('border-slate-200');
+                selectedButton.classList.add('bg-red-100', 'border-red-500', 'text-red-900');
+                selectedButton.querySelector('span:first-child').classList.add('bg-red-200', 'text-red-800');
+                
+                // Highlight correct answer if wrong one was chosen
+                buttons.forEach(btn => {
+                    if (btn.textContent.trim().startsWith(q.correct)) {
+                         btn.classList.remove('border-slate-200');
+                         btn.classList.add('bg-green-50', 'border-green-500', 'text-green-800', 'opacity-90');
+                    }
+                });
+            }
+
+            showFeedback(q, isCorrect);
+        }
+
+        function showFeedback(questionData, isCorrect) {
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Status message
+            feedbackStatus.innerHTML = isCorrect 
+                ? `<span class="text-green-600 flex items-center"><svg class="h-6 w-6 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Resposta Correta!</span>`
+                : `<span class="text-red-600 flex items-center"><svg class="h-6 w-6 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>Resposta Incorreta.</span>`;
+
+            // Detailed explanations
+            let explanationsHtml = '';
+            for (const [key, explanation] of Object.entries(questionData.explanations)) {
+                const isCorrectOption = key === questionData.correct;
+                explanationsHtml += `
+                    <div class="p-3 rounded-lg ${isCorrectOption ? 'bg-green-50 border border-green-100' : 'bg-slate-50 border border-slate-100'}">
+                        <span class="font-bold ${isCorrectOption ? 'text-green-700' : 'text-slate-700'}">Alternativa ${key}:</span> 
+                        <span class="text-slate-600">${explanation}</span>
+                    </div>
+                `;
+            }
+            feedbackExplanations.innerHTML = explanationsHtml;
+
+            // Enable next button
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            
+            // Handle last question button text
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = 'Ver Resultados Finalizar →';
+            } else {
+                nextBtn.textContent = 'Próxima Questão →';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion(currentQuestionIndex);
+                window.scrollTo(0, 0);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            progressContainer.classList.add('hidden'); // Hide top progress bar on results
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').textContent = `${score}/${quizData.length}`;
+            document.getElementById('final-percentage').textContent = `${percentage}% de acerto`;
+            
+            // Animate final progress bar
+            setTimeout(() => {
+                 document.getElementById('final-progress-bar').style.width = `${percentage}%`;
+                 // Color based on score
+                 const finalBar = document.getElementById('final-progress-bar');
+                 if (percentage >= 80) finalBar.className = 'h-full bg-green-500 transition-all duration-1000 ease-out';
+                 else if (percentage >= 50) finalBar.className = 'h-full bg-yellow-500 transition-all duration-1000 ease-out';
+                 else finalBar.className = 'h-full bg-red-500 transition-all duration-1000 ease-out';
+
+            }, 100);
+
+            // Set icon based on score
+            let iconHtml = '';
+            if (percentage >= 90) {
+                iconHtml = '<svg class="h-24 w-24 text-yellow-400 mx-auto" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>';
+            } else if (percentage >= 70) {
+                iconHtml = '<svg class="h-24 w-24 text-blue-500 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714.211 1.412.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></svg>';
+            } else {
+                iconHtml = '<svg class="h-24 w-24 text-slate-400 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>';
+            }
+            document.getElementById('score-icon').innerHTML = iconHtml;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers.fill(null);
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            // Reset final progress bar for next time
+             document.getElementById('final-progress-bar').style.width = '0%';
+        }
+
+    </script>
+</body>
+</html>
